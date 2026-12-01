@@ -35,6 +35,57 @@ def buscar_por_usuario(usuario):
     return None
 
 
+def buscar_por_dni(dni):
+
+    for ciudadano in ciudadanos:
+
+        if ciudadano.dni == dni:
+            return ciudadano
+
+    return None
+
+
+def crear_credenciales():
+
+    print("\n=== CREAR USUARIO Y CONTRASEÑA ===")
+
+    dni = pedir_dni()
+    ciudadano = buscar_por_dni(dni)
+
+    if ciudadano is None:
+        print("ERROR: Ese DNI no está registrado.")
+        return
+
+    if ciudadano.usuario != "" and ciudadano.contrasena != "":
+        print("Este ciudadano ya tiene usuario y contraseña.")
+        return
+    
+    intentos = 0
+
+    while True:
+
+        correo = input("Ingrese el correo con el que se registró: ").strip().lower()
+
+        if correo == ciudadano.correo.lower():
+            break
+
+        intentos += 1
+        print("ERROR: El correo no coincide con el registrado.")
+
+        if intentos == 3:
+            print("Demasiados intentos. Intente más tarde.")
+            return
+
+    usuario = pedir_usuario()
+    contrasena = pedir_contrasena()
+
+    ciudadano.usuario = usuario
+    ciudadano.contrasena = contrasena
+    guardar_ciudadanos()
+
+    print("\nUsuario y contraseña creados correctamente. Ya puede iniciar sesión.")
+
+
 def pedir_dni():
 
     while True:
@@ -180,7 +231,8 @@ def menu_acceso_ciudadano():
     print("\n=== ACCESO CIUDADANO ===")
     print("1. Registrar nuevo ciudadano")
     print("2. Ya estoy registrado")
-    print("3. Volver")
+    print("3. Ya estaba registrado: crear mi usuario y contraseña")
+    print("4. Volver")
 
     opcion = input("Elige una opción: ")
 
@@ -191,6 +243,9 @@ def menu_acceso_ciudadano():
         acceso_ciudadano_registrado()
 
     elif opcion == "3":
+        crear_credenciales()
+
+    elif opcion == "4":
         print("Volviendo al menú principal.")
 
     else:
