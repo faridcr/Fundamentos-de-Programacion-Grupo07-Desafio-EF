@@ -4,6 +4,7 @@ from expediente import Expediente
 from estado import ciudadanos, expedientes, gerencias
 from almacenamiento import guardar_expedientes
 from datetime import datetime
+from hoja_ruta import registrar_paso, mostrar_hoja_de_ruta
 
 def buscar_ciudadano(dni):
 
@@ -198,6 +199,8 @@ def registrar_expediente(dni):
         codigo, dni, asunto, descripcion, direccion
     )
 
+    registrar_paso(expediente, "Solicitud registrada por el ciudadano")
+
     expediente.prioridad_solicitada = seleccionar_prioridad()
 
     expedientes.append(expediente)
@@ -236,6 +239,7 @@ def buscar_expediente():
         if expediente.codigo == codigo:
 
             mostrar_expediente_completo(expediente)
+            mostrar_hoja_de_ruta(expediente)
             encontrado = True
             break
 
@@ -325,6 +329,8 @@ def derivar_expediente():
                         expediente.subgerencia = "Sin asignar"
                         expediente.estado = "Derivado a gerencia"
                         expediente.motivo_devolucion = "Ninguno"
+                        
+                        registrar_paso(expediente, "Derivado a " + expediente.gerencia)
 
                         guardar_expedientes()
 
@@ -361,3 +367,78 @@ def ver_tiempos():
         print("Fecha de registro:", expediente.fecha_registro)
         print("Fecha de cierre:", expediente.fecha_cierre)
         print("Tiempo total:", expediente.tiempo_total())
+
+def pedir_calificacion():
+
+    while True:
+
+        texto = input("Califique la atención recibida (1 = muy mala, 10 = excelente): ").strip()
+
+        if not texto.isdigit():
+            print("ERROR: Ingrese solo números.")
+
+        elif int(texto) < 1 or int(texto) > 10:
+            print("ERROR: La calificación debe estar entre 1 y 10.")
+
+        else:
+            return int(texto)
+
+
+def pedir_comentario_mejora():
+
+    while True:
+
+        comentario = input("¿Qué podríamos mejorar en la atención?: ").strip()
+
+        if comentario != "":
+            return comentario
+
+        print("ERROR: El comentario no puede estar vacío.")
+
+
+def calificar_atencion(dni):
+
+    print("\n=== CALIFICAR ATENCION ===")
+
+    pendientes = []
+
+    for expediente in expedientes:
+
+        if expediente.dni == dni and expediente.estado == "Cerrado" and expediente.calificacion == "Pendiente":
+            pendientes.append(expediente)
+
+    if len(pendientes) == 0:
+        print("No tienes expedientes cerrados pendientes de calificar.")
+        return
+
+    for expediente in pendientes:
+        print(expediente.codigo, "-", expediente.asunto)
+
+    codigo = input("Ingrese el código del expediente a calificar: ").strip().upper()
+    
+    for expediente in pendientes:
+
+        if expediente.codigo == codigo:
+
+            expediente.calificacion = pedir_calificacion()
+            expediente.comentario_mejora = pedir_comentario_mejora()
+            guardar_expedientes()
+
+            print("Gracias por calificar la atención.")
+            return
+
+    print("Código incorrecto: ese expediente no está en la lista.")
+
+def ver_hoja_de_ruta(dni):
+
+    print("\n=== VER HOJA DE RUTA ===")
+
+    codigo = input("Ingrese el código del expediente: ").strip().upper()
+
+    for expediente in expedientes:
+
+        if expediente.codigo == codigo and expediente.dni == dni:
+            mostrar_hoja_de_ruta(expediente)
+            return
+
+    print("Expediente no encontrado entre tus solicitudes.")

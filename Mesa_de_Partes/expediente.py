@@ -23,6 +23,9 @@ class Expediente:
         self.fecha_registro = ahora()
         self.fecha_cierre = "Pendiente"
         self.prioridad = "Normal"
+        self.calificacion = "Pendiente"
+        self.comentario_mejora = "Ninguno"
+        self.historial = []
         self.prioridad_solicitada = None
         self.justificacion_prioridad = ""
         self.fecha_verificacion_prioridad = None
@@ -62,3 +65,8 @@ class Expediente:
 
         if self.estado == "Devuelto a Mesa de Partes":
             print("Motivo de devolución:", self.motivo_devolucion)
+
+        
+        if self.calificacion != "Pendiente":
+            print("Calificación de la atención:", self.calificacion, "/ 10")
+            print("Comentario de mejora:", self.comentario_mejora)
