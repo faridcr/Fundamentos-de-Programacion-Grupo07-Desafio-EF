@@ -1,8 +1,7 @@
 from estado import expedientes
-from operaciones import mostrar_expediente_completo, derivar_expediente, buscar_expediente, ordenar_expedientes, ordenar_expedientes_por_prioridad
+from operaciones import mostrar_expediente_completo, derivar_expediente, buscar_expediente, ordenar_expedientes, ordenar_expedientes_por_prioridad, ver_tiempos, revisar_prioridad, consultar_vencimientos
 from almacenamiento import guardar_expedientes
 from hoja_ruta import registrar_paso
-from operaciones import mostrar_expediente_completo, derivar_expediente, buscar_expediente, ordenar_expedientes, ver_tiempos
 
 def menu_mesa_partes():
 
@@ -15,9 +14,11 @@ def menu_mesa_partes():
         print("4. Buscar expediente por código")
         print("5. Ver expedientes devueltos")
         print("6. Ordenar expedientes por código")
-        print("7. Ver tiempos de trámite")
-        print("8. Ordenar expedientes por prioridad")
-        print("9. Volver")
+        print("7. Ordenar expedientes por prioridad")
+        print("8. Revisar urgencia de un expediente")
+        print("9. Consultar vencimientos")
+        print("10. Ver tiempos de trámite")
+        print("11. Volver")
 
         opcion = input("Elige una opción: ")
 
@@ -98,17 +99,22 @@ def menu_mesa_partes():
                 print("No hay expedientes devueltos.")
 
         elif opcion == "6":
-                ordenar_expedientes()
+            ordenar_expedientes()
 
         elif opcion == "7":
-            ver_tiempos()
-
-        elif opcion == "8":
             ordenar_expedientes_por_prioridad()
 
+        elif opcion == "8":
+            revisar_prioridad()
+
         elif opcion == "9":
+            consultar_vencimientos()
+
+        elif opcion == "10":
+            ver_tiempos()
+
+        elif opcion == "11":
             break
 
         else:
             print("ERROR: Opción incorrecta.")
-

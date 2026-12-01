@@ -26,6 +26,10 @@ class Expediente:
         self.calificacion = "Pendiente"
         self.comentario_mejora = "Ninguno"
         self.historial = []
+        self.prioridad_solicitada = None
+        self.justificacion_prioridad = ""
+        self.fecha_verificacion_prioridad = None
+        self.fecha_limite = None
 
     def tiempo_total(self):
         if self.fecha_registro == "Sin fecha":

@@ -155,6 +155,10 @@ def cargar_expedientes():
         expediente.calificacion = dato.get("calificacion", "Pendiente")
         expediente.comentario_mejora = dato.get("comentario_mejora", "Ninguno")
         expediente.historial = dato.get("historial", [])
+        expediente.prioridad_solicitada = dato.get("prioridad_solicitada")
+        expediente.justificacion_prioridad = dato.get("justificacion_prioridad", "")
+        expediente.fecha_verificacion_prioridad = dato.get("fecha_verificacion_prioridad")
+        expediente.fecha_limite = dato.get("fecha_limite")
         expedientes.append(expediente)
 
 
@@ -177,13 +181,16 @@ def guardar_expedientes():
             "atencion": expediente.atencion,
             "respuesta": expediente.respuesta,
             "motivo_devolucion": expediente.motivo_devolucion,
+            "prioridad_solicitada": expediente.prioridad_solicitada,
+            "justificacion_prioridad": expediente.justificacion_prioridad,
+            "fecha_verificacion_prioridad": expediente.fecha_verificacion_prioridad,
+            "fecha_limite": expediente.fecha_limite,
             "fecha_registro": expediente.fecha_registro,
-            "fecha_cierre": expediente.fecha_cierre,
             "prioridad": expediente.prioridad,
             "calificacion": expediente.calificacion,
             "comentario_mejora": expediente.comentario_mejora,
-            "historial": expediente.historial
-
+            "historial": expediente.historial,
+            "fecha_cierre": expediente.fecha_cierre
         }
 
         datos.append(dato)
