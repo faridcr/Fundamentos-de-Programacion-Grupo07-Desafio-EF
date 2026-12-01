@@ -1,4 +1,4 @@
-from operaciones import cancelar_solicitud, registrar_expediente, consultar_expedientes, editar_solicitud
+from operaciones import registrar_expediente, consultar_expedientes, editar_solicitud, cancelar_solicitud, calificar_atencion, ver_hoja_de_ruta
 
 
 def menu_ciudadano(dni):
@@ -10,7 +10,9 @@ def menu_ciudadano(dni):
         print("2. Consultar mis expedientes")
         print("3. Editar una solicitud")
         print("4. Cancelar una solicitud")
-        print("5. Volver")
+        print("5. Calificar atención")
+        print("6. Ver hoja de ruta")
+        print("7. Volver")
 
         opcion = input("Elige una opción: ")
 
@@ -27,6 +29,12 @@ def menu_ciudadano(dni):
             cancelar_solicitud(dni)
 
         elif opcion == "5":
+            calificar_atencion(dni)
+
+        elif opcion == "6":
+            ver_hoja_de_ruta(dni)
+
+        elif opcion == "7":
             break
 
         else:

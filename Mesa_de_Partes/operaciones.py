@@ -1,7 +1,9 @@
+from datetime import datetime, timedelta
+
 from expediente import Expediente, ahora
 from estado import ciudadanos, expedientes, gerencias, ESTADO_CANCELADO
 from almacenamiento import guardar_expedientes
-from datetime import datetime
+from hoja_ruta import registrar_paso, mostrar_hoja_de_ruta
 
 def buscar_ciudadano(dni):
 
@@ -56,6 +58,81 @@ def mostrar_expediente_completo(expediente):
         print("Fecha de emisión del DNI:", ciudadano.fecha_emision_dni)
 
     expediente.mostrar_datos()
+
+def revisar_prioridad():
+    codigo = input("Ingrese el código del expediente: ").strip().upper()
+
+    for expediente in expedientes:
+        if expediente.codigo == codigo:
+            if expediente.estado == "Cerrado":
+                print("El expediente está cerrado.")
+                return
+
+            print("\n=== REVISIÓN DE URGENCIA ===")
+            print("Expediente:", expediente.codigo)
+            print("Asunto:", expediente.asunto)
+            print(
+                "Prioridad solicitada:",
+                expediente.prioridad_solicitada or "Sin registrar",
+            )
+
+            print("\nElige la prioridad de atención:")
+            prioridad_elegida = seleccionar_prioridad()
+
+            justificacion = input("Justifique su decisión: ").strip()
+            while not justificacion:
+                justificacion = input("La justificación es obligatoria: ").strip()
+
+            expediente.prioridad = prioridad_elegida
+            expediente.justificacion_prioridad = justificacion
+
+            plazos = {"Normal": 7, "Urgente": 3, "Muy urgente": 1}
+            fecha_revision = datetime.now()
+            dias = plazos[prioridad_elegida]
+
+            expediente.fecha_verificacion_prioridad = fecha_revision.isoformat(
+                timespec="seconds"
+            )
+            expediente.fecha_limite = (
+                fecha_revision.date() + timedelta(days=dias)
+            ).isoformat()
+            guardar_expedientes()
+
+            print("Prioridad asignada:", expediente.prioridad)
+            return
+
+    print("No se encontró un expediente con ese código.")
+
+
+def consultar_vencimientos():
+    hoy = datetime.now().date()
+    hay_resultados = False
+
+    print("\n=== EXPEDIENTES PRÓXIMOS A VENCER O VENCIDOS ===")
+
+    for expediente in expedientes:
+        if expediente.estado == "Cerrado" or not expediente.fecha_limite:
+            continue
+
+        fecha_limite = datetime.fromisoformat(expediente.fecha_limite).date()
+        dias_restantes = (fecha_limite - hoy).days
+
+        if dias_restantes > 2:
+            continue
+
+        if dias_restantes < 0:
+            aviso = "Vencido"
+        elif dias_restantes == 0:
+            aviso = "Vence hoy"
+        else:
+            aviso = f"Vence en {dias_restantes} día(s)"
+
+        print(f"{expediente.codigo} | {expediente.fecha_limite} | {aviso}")
+        hay_resultados = True
+
+    if not hay_resultados:
+        print("No hay expedientes próximos a vencer ni vencidos.")
+
 
 def seleccionar_prioridad():
     while True:
@@ -116,12 +193,14 @@ def registrar_expediente(dni):
 
     codigo = "E-" + str(numero)
 
-   
+
     expediente = Expediente(
         codigo, dni, asunto, descripcion, direccion
     )
 
-    expediente.prioridad = seleccionar_prioridad()
+    registrar_paso(expediente, "Solicitud registrada por el ciudadano")
+
+    expediente.prioridad_solicitada = seleccionar_prioridad()
 
     expedientes.append(expediente)
     guardar_expedientes()
@@ -159,6 +238,7 @@ def buscar_expediente():
         if expediente.codigo == codigo:
 
             mostrar_expediente_completo(expediente)
+            mostrar_hoja_de_ruta(expediente)
             encontrado = True
             break
 
@@ -187,7 +267,7 @@ def ordenar_expedientes():
         print("Estado:", expediente.estado)
         print("Gerencia:", expediente.gerencia)
         print("Subgerencia:", expediente.subgerencia)
-        
+
 def ordenar_expedientes_por_prioridad():
     print("\n=== EXPEDIENTES POR PRIORIDAD ===")
 
@@ -248,6 +328,8 @@ def derivar_expediente():
                         expediente.subgerencia = "Sin asignar"
                         expediente.estado = "Derivado a gerencia"
                         expediente.motivo_devolucion = "Ninguno"
+                        
+                        registrar_paso(expediente, "Derivado a " + expediente.gerencia)
 
                         guardar_expedientes()
 
@@ -267,6 +349,8 @@ def derivar_expediente():
 
     if encontrado == False:
         print("Expediente no encontrado.")
+
+
 def ver_tiempos():
 
     print("\n=== TIEMPO DE TRAMITE (SOLO PERSONAL) ===")
@@ -422,3 +506,80 @@ def cancelar_solicitud(dni):
 
     print("\nSolicitud cancelada correctamente.")
     mostrar_expediente_completo(seleccionado)
+
+
+def pedir_calificacion():
+
+    while True:
+
+        texto = input("Califique la atención recibida (1 = muy mala, 10 = excelente): ").strip()
+
+        if not texto.isdigit():
+            print("ERROR: Ingrese solo números.")
+
+        elif int(texto) < 1 or int(texto) > 10:
+            print("ERROR: La calificación debe estar entre 1 y 10.")
+
+        else:
+            return int(texto)
+
+
+def pedir_comentario_mejora():
+
+    while True:
+
+        comentario = input("¿Qué podríamos mejorar en la atención?: ").strip()
+
+        if comentario != "":
+            return comentario
+
+        print("ERROR: El comentario no puede estar vacío.")
+
+
+def calificar_atencion(dni):
+
+    print("\n=== CALIFICAR ATENCION ===")
+
+    pendientes = []
+
+    for expediente in expedientes:
+
+        if expediente.dni == dni and expediente.estado == "Cerrado" and expediente.calificacion == "Pendiente":
+            pendientes.append(expediente)
+
+    if len(pendientes) == 0:
+        print("No tienes expedientes cerrados pendientes de calificar.")
+        return
+
+    for expediente in pendientes:
+        print(expediente.codigo, "-", expediente.asunto)
+
+    codigo = input("Ingrese el código del expediente a calificar: ").strip().upper()
+
+    for expediente in pendientes:
+
+        if expediente.codigo == codigo:
+
+            expediente.calificacion = pedir_calificacion()
+            expediente.comentario_mejora = pedir_comentario_mejora()
+            guardar_expedientes()
+
+            print("Gracias por calificar la atención.")
+            return
+
+    print("Código incorrecto: ese expediente no está en la lista.")
+
+
+def ver_hoja_de_ruta(dni):
+
+    print("\n=== VER HOJA DE RUTA ===")
+
+    codigo = input("Ingrese el código del expediente: ").strip().upper()
+
+    for expediente in expedientes:
+
+        if expediente.codigo == codigo and expediente.dni == dni:
+            mostrar_hoja_de_ruta(expediente)
+            return
+
+    print("Expediente no encontrado entre tus solicitudes.")
