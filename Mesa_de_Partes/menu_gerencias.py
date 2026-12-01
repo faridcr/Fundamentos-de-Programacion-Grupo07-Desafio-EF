@@ -1,6 +1,7 @@
 from estado import expedientes, subgerencias
 from operaciones import mostrar_expediente_completo
 from almacenamiento import guardar_expedientes
+from hoja_ruta import registrar_paso
 from expediente import ahora
 
 # ---------------------------------------------------------------
@@ -32,6 +33,31 @@ def ver_expedientes(campo, area):
     if encontrado == False:
         print("No hay expedientes asignados.")
 
+def ver_calificaciones(campo, area):
+    # campo es "gerencia" o "subgerencia"
+
+    print("\n=== CALIFICACIONES DE", area.upper(), "===")
+
+    notas = []
+
+    for expediente in expedientes:
+
+        if getattr(expediente, campo) == area and expediente.calificacion != "Pendiente":
+
+            print(expediente.codigo, "-", expediente.asunto)
+            print("   Calificación:", expediente.calificacion, "/ 10")
+            print("   Comentario de mejora:", expediente.comentario_mejora)
+
+            notas.append(expediente.calificacion)
+
+    if len(notas) == 0:
+        print("Aún no hay expedientes calificados.")
+        return
+
+    promedio = sum(notas) / len(notas)
+
+    print("\nExpedientes calificados:", len(notas))
+    print("Promedio:", round(promedio, 1), "/ 10")
 
 def recibir(expediente, estado_pendiente, estado_recibido):
 
@@ -39,6 +65,8 @@ def recibir(expediente, estado_pendiente, estado_recibido):
 
         expediente.estado = estado_recibido
         guardar_expedientes()
+
+        registrar_paso(expediente, "Expediente recibido")
 
         print("Expediente recibido correctamente.")
 
@@ -62,6 +90,8 @@ def devolver(expediente, estados_permitidos):
     expediente.gerencia = "Sin asignar"
     expediente.subgerencia = "Sin asignar"
     expediente.motivo_devolucion = motivo
+
+    registrar_paso(expediente, "Motivo: " + motivo)
 
     guardar_expedientes()
 
@@ -145,6 +175,7 @@ def derivar_a_subgerencia(expediente, propias):
 
     expediente.subgerencia = propias[numero - 1].nombre
     expediente.estado = "Derivado a subgerencia"
+    registrar_paso(expediente, "Derivado a " + expediente.subgerencia)
 
     guardar_expedientes()
 
@@ -173,15 +204,15 @@ def menu_atencion(area, nivel):
         print("4. Registrar atención")
         print("5. Emitir respuesta y cerrar")
         print("6. Devolver por área incorrecta")
-        print("7. Volver")
-
+        print("7. Ver calificaciones")
+        print("8. Volver")
         opcion = input("Elige una opción: ")
 
-        if opcion == "7":
+        if opcion == "8":
             break
 
-        elif opcion == "1":
-            ver_expedientes(nivel, area)
+        elif opcion == "7":
+            ver_calificaciones(nivel, area)
 
         elif opcion in ("2", "3", "4", "5", "6"):
 
@@ -218,6 +249,8 @@ def iniciar_evaluacion(expediente, estado_recibido):
         return
 
     expediente.estado = "En evaluacion"
+    registrar_paso(expediente, "Evaluación iniciada")
+    
     guardar_expedientes()
 
     print("Evaluación iniciada.")
@@ -237,6 +270,7 @@ def registrar_atencion(expediente):
 
     expediente.atencion = atencion
     expediente.estado = "Atendido"
+    registrar_paso(expediente, "Atención registrada")
     guardar_expedientes()
 
     print("Atención registrada correctamente.")
@@ -257,6 +291,7 @@ def cerrar_expediente(expediente):
     expediente.respuesta = respuesta
     expediente.estado = "Cerrado"
     expediente.fecha_cierre = ahora()
+    registrar_paso(expediente, "Respuesta emitida y expediente cerrado")
     guardar_expedientes()
 
     print("Expediente cerrado correctamente.")
