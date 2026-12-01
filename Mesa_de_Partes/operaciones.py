@@ -1,9 +1,8 @@
 from datetime import datetime, timedelta
 
-from expediente import Expediente
-from estado import ciudadanos, expedientes, gerencias
+from expediente import Expediente, ahora
+from estado import ciudadanos, expedientes, gerencias, ESTADO_CANCELADO
 from almacenamiento import guardar_expedientes
-from datetime import datetime
 from hoja_ruta import registrar_paso, mostrar_hoja_de_ruta
 
 def buscar_ciudadano(dni):
@@ -445,6 +444,67 @@ def editar_solicitud(dni):
     guardar_expedientes()
 
     print("\nSolicitud actualizada correctamente.")
+    mostrar_expediente_completo(seleccionado)
+
+
+def pedir_confirmacion(mensaje):
+
+    while True:
+
+        respuesta = input(mensaje).strip().upper()
+
+        if respuesta == "S" or respuesta == "SI" or respuesta == "SÍ":
+            return "S"
+
+        if respuesta == "N" or respuesta == "NO":
+            return "N"
+
+        print("ERROR: Responda SI o NO.")
+
+
+def cancelar_solicitud(dni):
+
+    print("\n=== CANCELAR SOLICITUD ===")
+
+    pendientes = solicitudes_pendientes(dni)
+
+    if len(pendientes) == 0:
+        print("No tienes solicitudes pendientes de recepción para cancelar.")
+        return
+
+    print("Solicitudes que puedes cancelar:")
+
+    for expediente in pendientes:
+        print("-", expediente.codigo, ":", expediente.asunto)
+
+    seleccionado = None
+
+    while seleccionado is None:
+
+        codigo = input("Ingrese el código de la solicitud (0 para volver): ").strip().upper()
+
+        if codigo == "0":
+            return
+
+        for expediente in pendientes:
+
+            if expediente.codigo == codigo:
+                seleccionado = expediente
+
+        if seleccionado is None:
+            print("ERROR: El código no existe o la solicitud no se puede cancelar.")
+
+    respuesta = pedir_confirmacion("¿Seguro que desea cancelar la solicitud " + seleccionado.codigo + "? (SI/NO): ")
+
+    if respuesta == "N":
+        print("Cancelación anulada. La solicitud sigue pendiente.")
+        return
+
+    seleccionado.estado = ESTADO_CANCELADO
+    seleccionado.fecha_cierre = ahora()
+    guardar_expedientes()
+
+    print("\nSolicitud cancelada correctamente.")
     mostrar_expediente_completo(seleccionado)
 
 
