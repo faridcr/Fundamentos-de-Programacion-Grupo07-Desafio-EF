@@ -272,18 +272,20 @@ def derivar_expediente():
 
     if encontrado == False:
         print("Expediente no encontrado.")
-        def gestionar_expediente():
-            print("\n=== GESTIONAR EXPEDIENTE ===")
 
-            codigo = input("Ingrese el código del expediente: ").strip().upper()
 
-        expediente_encontrado = None
+def gestionar_expediente():
+    print("\n=== GESTIONAR EXPEDIENTE ===")
 
-        for expediente in expedientes:
-         if expediente.codigo == codigo:
+    codigo = input("Ingrese el código del expediente: ").strip().upper()
+
+    expediente_encontrado = None
+
+    for expediente in expedientes:
+        if expediente.codigo == codigo:
             expediente_encontrado = expediente
             break
-
+        
     if expediente_encontrado is None:
         print("ERROR: Expediente no encontrado.")
         return
